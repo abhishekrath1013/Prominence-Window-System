@@ -1,0 +1,220 @@
+/* =========================================================
+   Homepage hero — built from the design frames (1326 × 823)
+   "Frame 2" = home, "Frame 211" = aluminium; uPVC is its mirror twin.
+
+   .stage is laid out in design pixels and scaled by --k. Its height is
+   always 823; on screens wider than the design it simply gets wider
+   (home is centred, aluminium hangs off the left, uPVC off the right).
+   ========================================================= */
+
+.hero {
+  --k: 1;
+  position: sticky; top: 0; z-index: 0;
+  height: 100vh; height: 100svh; min-height: 420px;
+  background: #fff; overflow: hidden; isolation: isolate; touch-action: pan-y;
+}
+.hero__clip { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 0; transform: scale(calc(1 - var(--p, 0) * .04)); }
+/* the design keeps a clean white strip under the card, so the next section casts no shadow on it */
+.home .showcase { box-shadow: none; }
+/* as the next section covers the hero it dims slightly */
+.hero::after { content: ''; position: absolute; inset: 0; z-index: 40; background: #000; opacity: calc(var(--p, 0) * .55); pointer-events: none; }
+.stage { position: absolute; left: 0; top: 0; width: 1326px; height: calc(823px + var(--x, 0px)); transform-origin: 0 0; transform: scale(var(--k)); }
+.stage img { max-width: none; -webkit-user-select: none; user-select: none; }
+
+/* Hero-only mode: the homepage is just the hero. The other sections stay in index.html;
+   remove "hero-only" from <body> to show them again. */
+.hero-only main > section:not(.hero), .hero-only .footer { display: none !important; }
+html:has(body.hero-only), body.hero-only, body.hero-only > main { background: #fff; }
+
+/* ---------- the rounded photo card ---------- */
+.hcard {
+  position: absolute; left: 33px; right: 33px; top: 79px; height: calc(697px + var(--x, 0px));
+  overflow: hidden; border-radius: 19px; background: #c3c3c3; isolation: isolate;
+  transition: height .7s var(--ease-out);
+}
+[data-state="alu"] .hcard, [data-state="upvc"] .hcard { height: calc(683px + var(--x, 0px)); }
+/* inner layer uses the same coordinates as the stage */
+.hcard__in { position: absolute; left: -33px; top: -79px; width: calc(100% + 66px); height: calc(823px + var(--x, 0px)); }
+
+.hbg { position: absolute; transform: scale(var(--g, 1)); transition: opacity .5s ease, translate .8s var(--ease-out); }
+.hbg--home { left: calc(50% - 1688.6px); top: 63.1px; width: 3405px; height: 860.4px; transform-origin: 1701.6px 15.9px; }
+.hbg--alu  { left: -174.55px; top: 8.45px; width: 2594.2px; height: 914.4px; transform-origin: 207.55px 70.55px; opacity: 0; translate: 110px 0; }
+.hbg--upvc { left: calc(100% - 2419.65px); top: 8.45px; width: 2594.2px; height: 914.4px; transform-origin: 2386.65px 70.55px; opacity: 0; translate: -110px 0; }
+[data-state="alu"]  .hbg--home { translate: -110px 0; }
+[data-state="upvc"] .hbg--home { translate: 110px 0; }
+[data-state="alu"]  .hbg--alu,
+[data-state="upvc"] .hbg--upvc { opacity: 1; translate: 0 0; }
+
+/* ---------- the man (he breaks out of the bottom of the card) ---------- */
+.srk { position: absolute; pointer-events: none; transition: opacity .38s ease, translate .7s var(--ease-out); }
+.srk--home { left: calc(50% - 478.19px); top: calc(107.34px + var(--x, 0px)); width: 966.34px; height: 1222.79px; }
+.srk--alu  { left: -142.91px; top: calc(122.28px + var(--x, 0px)); width: 524.5px; height: 1216.31px; opacity: 0; translate: -170px 0; }
+.srk--upvc { left: calc(100% - 381.59px); top: calc(122.28px + var(--x, 0px)); width: 524.5px; height: 1216.31px; opacity: 0; translate: 170px 0; }
+[data-state="alu"]  .srk--home { opacity: 0; translate: -150px 0; }
+[data-state="upvc"] .srk--home { opacity: 0; translate: 150px 0; }
+[data-state="alu"]  .srk--alu,
+[data-state="upvc"] .srk--upvc { opacity: 1; translate: 0 0; transition-delay: .05s; }
+
+/* ---------- text: fades out, is swapped while invisible, fades back in ---------- */
+.htext { opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s; }
+[data-text="home"] .htext--home,
+[data-text="alu"]  .htext--alu,
+[data-text="upvc"] .htext--upvc { opacity: 1; visibility: visible; transition: opacity .28s ease, visibility 0s; }
+.hero.txt-out .htext { opacity: 0; }
+
+/* home headlines */
+.tl, .tr { position: absolute; }
+.tl { left: calc(50% - 562px); top: calc(188px + var(--x, 0px) / 2); width: 212px; height: 148px; }
+.tr { left: calc(50% + 355px); top: calc(189px + var(--x, 0px) / 2); width: 226px; height: 157px; }
+.tl > *, .tr > * { position: absolute; }
+.tl .tl__art { left: 0; top: 0; width: 212px; height: 99px; }
+.tr .tr__art { left: 0; top: 0; width: 155px; height: 103px; }
+.tl .hbtn { left: 34.7px; top: 107.7px; width: 175.9px; height: 39.9px; }
+.tr .hbtn { left: 1px; top: 116.87px; width: 224.76px; height: 39.88px; }
+
+/* buttons: the artwork is the design's own SVG; shadow, hover and shine are added here */
+.hbtn {
+  display: block; overflow: hidden; border-radius: 6.26px; isolation: isolate;
+  box-shadow: 0 4.18px 4px rgba(0, 0, 0, .25); transition: filter .25s, translate .25s, box-shadow .25s;
+}
+.hbtn img { display: block; width: 100%; height: 100%; }
+.hbtn:hover { filter: brightness(1.07); translate: 0 -1px; box-shadow: 0 6px 12px rgba(0, 0, 0, .26); }
+.hbtn::after {
+  content: ''; position: absolute; top: -10%; bottom: -10%; left: -70%; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.45) 50%, transparent 100%);
+  transform: translateX(0) skewX(-20deg); animation: btn-shine 4s ease-in-out 2s infinite;
+}
+@keyframes btn-shine { 0% { transform: translateX(0) skewX(-20deg); } 30%, 100% { transform: translateX(445%) skewX(-20deg); } }
+
+/* ---------- side slides: one 335px column, the same for both systems ---------- */
+.side { position: absolute; top: calc(var(--x, 0px) / 2); width: 336px; height: 823px; pointer-events: none; }
+.side > * { position: absolute; margin: 0; }
+.side .hbtn { left: 0; top: 654px; width: 335px; height: 59px; border-radius: 6px; pointer-events: auto; }
+.side--alu  { left: 410.35px; }
+.side--upvc { left: calc(100% - 745.35px); }
+
+.side--alu .side__art      { left: -222.35px; top: 159.5px; width: 175px; height: 113px; }
+.side--alu .side__title    { left: -.35px; top: 184.5px; width: 323px; height: 198px; }
+.side--alu .side__features { left: -12.35px; top: 414px; width: 309px; height: 207px; }
+
+/* uPVC twin: mirrored placement, dark lettering on the light room */
+.side--upvc .side__art { left: 347px; top: 159px; width: 241px; height: 112.6px; opacity: .72; }
+.side--upvc .side__title {
+  left: 2px; top: 180px; white-space: nowrap;
+  font-family: 'Poppins', var(--font); font-weight: 600; font-size: 54.6px; line-height: 52px; letter-spacing: -.4px; text-transform: uppercase;
+  color: #36403e;
+  background: linear-gradient(112deg, rgba(54,64,62,.62) 0%, #36403e 34%, #36403e 64%, rgba(54,64,62,.66) 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.side--upvc .side__icons { left: -12.35px; top: 414px; width: 70px; height: 207px; }
+.side--upvc .side__list { left: 75.5px; top: 417.5px; padding: 0; list-style: none; font-family: 'Inter', var(--font); white-space: nowrap; }
+.side--upvc .side__list li { height: 78px; }
+.side--upvc .side__list b { display: block; font-weight: 600; font-size: 16.8px; line-height: 22px; letter-spacing: -.1px; color: rgba(34,42,40,.88); }
+.side--upvc .side__list span { display: block; margin-top: 3px; font-size: 11.5px; line-height: 15px; color: rgba(34,42,40,.72); }
+
+.hero .sr, .nav .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- hover cue (home slide only) and touch switch ---------- */
+.hero__hint {
+  position: absolute; left: 50%; top: calc(var(--k) * (730px + var(--x, 0px))); transform: translateX(-50%); z-index: 30;
+  display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; pointer-events: none;
+  background: rgba(20,20,20,.62); color: #fff; white-space: nowrap;
+  font-family: var(--font-ui); font-weight: 600; font-size: 10px; letter-spacing: 1.3px; text-transform: uppercase;
+  opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s;
+}
+.hero[data-state="home"] .hero__hint { opacity: 1; visibility: visible; transition: opacity .3s .2s, visibility 0s .2s; }
+html.intro .hero__hint { animation: intro-fade .6s 2.6s ease backwards; }
+.hero__hint i { font-style: normal; font-size: 13px; animation: hint-l 1.6s ease-in-out infinite; }
+.hero__hint i:last-child { animation-name: hint-r; }
+@keyframes hint-l { 50% { transform: translateX(-4px); } }
+@keyframes hint-r { 50% { transform: translateX(4px); } }
+
+.hero__switch {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  z-index: 30; display: none; gap: 4px; padding: 4px;
+  background: rgba(255,255,255,.92); border-radius: 999px; box-shadow: 0 2px 14px rgba(0,0,0,.16);
+}
+.hero__switch button {
+  border: 0; background: transparent; border-radius: 999px; padding: 8px 14px;
+  font-family: var(--font-ui); font-weight: 600; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-strong);
+}
+.hero[data-state="upvc"] .hero__switch [data-go="upvc"] { background: var(--green); color: #fff; }
+.hero[data-state="alu"]  .hero__switch [data-go="alu"]  { background: #8b9da1; color: #fff; }
+.hero[data-state="home"] .hero__switch .is-home { background: #eceeee; }
+@media (hover: none) { .hero__switch { display: flex; } .hero__hint { display: none; } }
+@media (hover: hover) and (pointer: fine) { .hero { cursor: none; } }
+
+/* ---------------------------------------------------------
+   NAVIGATION (homepage) — white bar, exactly as in the design
+   --------------------------------------------------------- */
+.nav .nav__art { display: none; }
+@media (min-width: 901px) {
+  .home .nav { --n: calc(var(--nk, 1) * 1px); display: block; height: calc(79 * var(--n)); padding: 0; background: #fff; }
+  .home .nav::before { display: none; }
+  .home .nav.is-solid { box-shadow: 0 1px 0 rgba(0,0,0,.07); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .home .nav .nav__art { display: block; width: 100%; height: 100%; }
+  .home .nav .nav__txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .home .nav__links { display: block; padding: 0; opacity: 1; }
+  .home .nav__links a { position: absolute; top: calc(34 * var(--n)); height: calc(12 * var(--n)); }
+  .home .nav__links a:nth-child(1) { left: calc(32 * var(--n));    width: calc(44 * var(--n)); }
+  .home .nav__links a:nth-child(2) { left: calc(90.5 * var(--n));  width: calc(49 * var(--n)); }
+  .home .nav__links a:nth-child(3) { left: calc(155.5 * var(--n)); width: calc(68.5 * var(--n)); }
+  .home .nav__logo { left: calc(50% - 91.5 * var(--n)); top: calc(24 * var(--n)); transform: none; }
+  .home .nav__logo img { width: calc(166 * var(--n)); height: calc(31 * var(--n)); }
+  .home .nav__cta { position: absolute; right: calc(25.5 * var(--n)); top: calc(24 * var(--n)); width: calc(151 * var(--n)); height: calc(31 * var(--n)); opacity: 1; }
+  .home .nav__cta .btn-outline { width: 100%; padding: 0; border: 0; transition: opacity .2s; }
+  .home .nav__cta .btn-outline:hover { opacity: .65; }
+}
+@media (max-width: 900px) {
+  .home .nav { background: #fff; }
+  .home .nav::before { display: none; }
+}
+
+/* ---------------------------------------------------------
+   PHONES / small tablets — the design is desktop only, so the same
+   artwork is re-stacked: card below the menu, texts at the top
+   --------------------------------------------------------- */
+@media (max-width: 900px) {
+  .stage { width: 100%; height: 100%; transform: none; }
+  .hcard, [data-state="alu"] .hcard, [data-state="upvc"] .hcard { left: 10px; right: 10px; top: var(--nav-h); height: auto; bottom: 62px; border-radius: 16px; }
+  .hcard__in { left: 0; top: 0; width: 100%; height: 100%; }
+  .hbg--home, .hbg--alu, .hbg--upvc { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hbg--home { object-position: 50% 50%; }
+  .hbg--alu  { object-position: 13% 50%; }
+  .hbg--upvc { object-position: 87% 50%; }
+
+  .srk--home { --w: min(116vw, 68svh); width: var(--w); height: calc(var(--w) * 1.2654); left: calc(50% - var(--w) / 2); top: max(40%, 250px); }
+  .srk--alu, .srk--upvc { display: none; }
+
+  .tl { left: 20px; top: calc(var(--nav-h) + 26px); transform: scale(var(--mh, .78)); transform-origin: 0 0; }
+  .tr { left: auto; right: 20px; top: calc(var(--nav-h) + 26px); transform: scale(var(--mh, .78)); transform-origin: 100% 0; }
+
+  .side--alu, .side--upvc { left: calc(50% - 168px * var(--ms, 1)); top: calc(var(--nav-h) + 14px - 88px * var(--ms, 1)); transform: scale(var(--ms, 1)); transform-origin: 0 0; }
+  .side--alu .side__art, .side--upvc .side__art { left: 0; top: 90px; transform: scale(.74); transform-origin: 0 0; }
+  .side--upvc .side__art { top: 94px; }
+
+  .hero__switch { display: flex; bottom: 12px; }
+  .hero__hint { display: none; }
+}
+
+/* ---------------------------------------------------------
+   INTRO — white → room sharpens → nav → man rises → texts
+   --------------------------------------------------------- */
+.veil { display: none; }
+html.intro .veil { display: block; position: absolute; inset: 0; z-index: 35; background: #fff; pointer-events: none; animation: intro-veil .9s .15s cubic-bezier(.4,0,.2,1) forwards; }
+html.intro .hbg--home { animation: intro-focus 1.5s .15s cubic-bezier(.22,.7,.2,1) backwards; }
+html.intro .nav { animation: intro-fade .7s .8s ease backwards; }
+html.intro .srk--home { transform-origin: 50% 40%; animation: intro-rise .95s 1.15s cubic-bezier(.22,.7,.2,1) backwards; }
+html.intro .tl, html.intro .tr { animation: intro-fade .7s 1.9s ease backwards; }
+@keyframes intro-veil { to { opacity: 0; } }
+@keyframes intro-focus { from { scale: 1.12; filter: blur(18px); } to { scale: 1; filter: blur(0); } }
+@keyframes intro-fade { from { opacity: 0; } }
+@keyframes intro-rise { from { opacity: 0; translate: 0 46px; scale: .93; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.intro .veil { display: none; }
+  html.intro * { animation: none !important; }
+  .hcard, .hbg, .srk { transition-duration: 1ms !important; }
+  .hbtn::after { animation: none; display: none; }
+  .hero__clip { transform: none; }
+}

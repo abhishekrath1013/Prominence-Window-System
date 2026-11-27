@@ -12,98 +12,114 @@
 
   /* ------------------------------------------------------- HERO */
   var hero = document.getElementById('hero');
+  var stage = document.getElementById('stage');
   var DESIGN_W = 1326, DESIGN_H = 823;
-  var CAMERA_X = { home: 663, alu: 640, upvc: 700 };   // stage x kept centred when the viewport is narrower than the stage
+  var phone = window.matchMedia('(max-width: 900px)');
   var state = 'home';
+  var heroOnly = document.body.classList.contains('hero-only');   // sections below the hero are hidden
 
-  // The whole stage always fits inside the viewport (nothing is cropped). On wide screens the
-  // scene simply continues sideways: the panels and room photo extend beyond the 1326px design.
-  //  · >=900px: scale = min(width, height) so the hero is the viewport height (or a touch shorter on squarer screens)
-  //  · narrow / portrait: scale to the height and pan the camera with the state
+  // links that pointed at the hidden sections go to the same blocks on the About page
+  if (heroOnly) {
+    Array.prototype.forEach.call(document.querySelectorAll('#nav a[href="#why"], #nav a[href="#contact"]'), function (a) {
+      a.setAttribute('href', 'about.html' + a.getAttribute('href'));
+    });
+  }
+
+  // Desktop: the 823px-tall stage is scaled to fit; on screens wider than the design it just gets wider.
+  // The navigation uses the same scale so it lines up with the artwork. Phones use a stacked CSS layout.
   function layout() {
-    var vw = hero.parentElement.clientWidth, vh = window.innerHeight;
-    var k, h, ox = 0;
-    if (vw >= 900) {
+    var vw = hero.parentElement.clientWidth, vh = window.innerHeight, k, h;
+    if (!phone.matches) {
       k = Math.min(vw / DESIGN_W, vh / DESIGN_H);
-      h = Math.min(vh, Math.ceil(DESIGN_H * k));
-      ox = (vw - DESIGN_W * k) / 2;
+      h = heroOnly ? vh : Math.min(vh, Math.ceil(DESIGN_H * k));
+      var extra = heroOnly ? Math.max(0, vh / k - DESIGN_H) : 0;     // squarer screens: the stage grows downwards
+      hero.style.setProperty('--x', extra.toFixed(1) + 'px');
+      hero.style.setProperty('--g', ((697 + extra) / 697).toFixed(4));
+      stage.style.width = (vw / k).toFixed(1) + 'px';
+      hero.style.height = h + 'px';
+      hero.style.setProperty('--k', k.toFixed(4));
+      document.documentElement.style.setProperty('--nk', k.toFixed(4));
     } else {
-      k = Math.max(vw / DESIGN_W, vh / DESIGN_H);
-      h = vh;
-      ox = vw / 2 - CAMERA_X[state] * k;
-      ox = Math.min(0, Math.max(ox, vw - DESIGN_W * k));
+      h = Math.max(vh, 520);
+      stage.style.width = '';
+      hero.style.height = h + 'px';
+      hero.style.setProperty('--x', '0px');
+      hero.style.setProperty('--g', '1');
+      hero.style.setProperty('--mh', Math.min(0.82, (vw - 74) / 438).toFixed(3));
+      hero.style.setProperty('--ms', Math.max(0.6, Math.min(1, (vw - 44) / 340, (h - 73 - 62 - 28) / 632)).toFixed(3));
     }
-    hero.style.height = Math.max(h, 420) + 'px';
-    hero.style.setProperty('--k', k.toFixed(4));
-    var camEff = (vw / 2 - ox) / k;                                        // stage x at the centre of the screen
-    hero.style.setProperty('--lx', (camEff - vw / (2 * k)).toFixed(1) + 'px');   // screen's left edge, in stage px
-    hero.style.setProperty('--rx', (camEff + vw / (2 * k) - DESIGN_W).toFixed(1) + 'px');   // how far the screen's right edge is past the stage
-    hero.style.setProperty('--bz', (vw >= 900 ? Math.max(1, Math.min(1.4, (vw / Math.max(h, 1)) / (DESIGN_W / DESIGN_H)) * 0.9) : 1).toFixed(3));
-    hero.style.setProperty('--ox', ox.toFixed(1) + 'px');
-    hero.style.setProperty('--oy', '0px');
   }
 
   var textT;
   function setState(next) {
     if (next === state) return;
     state = next; lastChange = Date.now();
-    hero.dataset.state = next;                 // images / panels move straight away…
-    hero.classList.add('pan');
-    layout();
-    clearTimeout(setState.t);
-    setState.t = setTimeout(function () { hero.classList.remove('pan'); }, 1100);
+    hero.dataset.state = next;                 // photos and the man move straight away…
     // …text only fades: out first, re-placed while invisible, then back in
     hero.classList.add('txt-out');
     clearTimeout(textT);
     textT = setTimeout(function () {
       hero.dataset.text = next;
       requestAnimationFrame(function () { requestAnimationFrame(function () { hero.classList.remove('txt-out'); }); });
-    }, 430);
+    }, 210);
   }
 
-  // Click-to-explore. While the pointer is over the hero (home state) a cursor tip says "Explore";
-  // clicking the left half opens uPVC, the right half opens Aluminium. The logo goes back.
   var canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
-  var tip = document.getElementById('tip');
-
-  // The Aluminium and uPVC sub-sites are hidden for now. Set to true to turn them on (buttons, redirect and menu links).
-  var SUBSITES_LIVE = false;
+  // Where each side continues to
   var PAGES = { alu: 'https://prominence-aluminium-website.vercel.app/', upvc: 'https://prominence-upvc-windows.vercel.app/' };
-  // which systems have a live page to continue to (both go to their Vercel sites)
-  var LIVE = { alu: true, upvc: true };
-  ['alu', 'upvc'].forEach(function (k) { var b = document.querySelector('.hero-btn[data-go="' + k + '"]'); if (b) b.setAttribute('href', PAGES[k]); });
   var lastChange = 0;
 
-  // Hover to explore (mouse / trackpad): moving towards the left or right of the hero slides the scene to that side,
-  // moving back towards the middle returns to the home view. A short intent delay stops it flickering.
-  var hoverT = null;
+  // Hover to explore (mouse / trackpad). Moving to the left or right of the home view opens that side.
+  // On a side slide, moving back past the text column towards the man returns to the home view at once.
+  var hoverT = null, pending = null, armed = true;
+  function cancelHover() { clearTimeout(hoverT); pending = null; }
+  function queue(next, delay) {
+    if (next === state) { cancelHover(); return; }
+    if (next === pending) return;                      // keep the running timer: moving the mouse must not restart it
+    cancelHover(); pending = next;
+    var wait = Math.max(delay, 320 - (Date.now() - lastChange));
+    hoverT = setTimeout(function () {
+      pending = null;
+      if (next === 'home') armed = false;              // so coming home does not flip straight to the other side
+      setState(next);
+    }, wait);
+  }
   hero.addEventListener('pointermove', function (e) {
     if (e.pointerType !== 'mouse' || !canHover.matches) return;
-    var r = hero.getBoundingClientRect(), f = (e.clientX - r.left) / r.width, want;
-    if (state === 'home') want = f < 0.3 ? 'upvc' : (f > 0.7 ? 'alu' : 'home');
-    else if (state === 'upvc') want = f > 0.55 ? 'home' : 'upvc';
-    else want = f < 0.45 ? 'home' : 'alu';
-    clearTimeout(hoverT);
-    if (want !== state) hoverT = setTimeout(function () { setState(want); }, Math.max(170, 1050 - (Date.now() - lastChange)));
+    var r = hero.getBoundingClientRect(), f = (e.clientX - r.left) / r.width, want = state;
+    if (state === 'home') {
+      // sides re-open once the pointer has been through the middle, or is pushed on to the far edge
+      if (!armed && ((f > 0.3 && f < 0.7) || ((f < 0.12 || f > 0.88) && Date.now() - lastChange > 600))) armed = true;
+      want = !armed ? 'home' : (f < 0.3 ? 'upvc' : (f > 0.7 ? 'alu' : 'home'));
+    } else {
+      var btn = hero.querySelector('.side--' + state + ' .hbtn').getBoundingClientRect(), pad = btn.width * 0.08;
+      if (state === 'alu' ? e.clientX < btn.left - pad : e.clientX > btn.right + pad) want = 'home';
+    }
+    queue(want, want === 'home' ? 40 : 110);
   }, { passive: true });
-  hero.addEventListener('pointerleave', function () { clearTimeout(hoverT); });
+  // moving the mouse out of the hero (to the menu or off the window) also brings the home view back
+  hero.addEventListener('pointerleave', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    cancelHover(); armed = true;
+    hoverT = setTimeout(function () { setState('home'); }, 250);
+  });
+  hero.addEventListener('pointerenter', cancelHover);
 
   // First click opens a side; once it is open a click anywhere in the hero continues to that system's page.
   hero.addEventListener('click', function (e) {
     var t = e.target.closest('[data-go]');
-    var recent = Date.now() - lastChange < 1200;          // ignore clicks while the pan is still running
+    var recent = Date.now() - lastChange < 700;           // ignore clicks while the pan is still running
     if (t) {
       var go = t.getAttribute('data-go');
-      if (t.tagName === 'A' && state === go) { if (recent || !LIVE[go]) e.preventDefault(); return; }   // open → follow the link (when live)
+      if (t.tagName === 'A' && state === go) { if (recent) e.preventDefault(); return; }   // already open → follow the link
       if (t.tagName === 'A') e.preventDefault();
       setState(go);
     } else if (state === 'home') {
       var r = hero.getBoundingClientRect();
       setState(e.clientX - r.left < r.width / 2 ? 'upvc' : 'alu');
-    } else if (!recent && LIVE[state]) {
+    } else if (!recent) {
       window.location.href = PAGES[state];
     }
-    hero.classList.remove('has-tip');
   });
 
   document.querySelector('.nav__logo').addEventListener('click', function (e) {
@@ -131,7 +147,7 @@
   /* ------------------------------------------------- SMOOTH SCROLL (Lenis) */
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var lenis = null;
-  if (window.Lenis && !reduce) {
+  if (window.Lenis && !reduce && !heroOnly) {
     lenis = new Lenis({ duration: 1.15, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }, smoothWheel: true });
     (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(0);
     // in-page links glide too
