@@ -14,10 +14,8 @@
   var hero = document.getElementById('hero');
   var stage = document.getElementById('stage');
   var DESIGN_W = 1326, DESIGN_H = 823;
-  var CARD_INSET = 33, CARD_MAX = 1500;   // design px each side of the card; widest the card may get on screen (CSS px)
-  var MAX_GROW = 120;                     // design px the card may grow downwards, so the wall is never zoomed far
   var card = hero.querySelector('.hcard');
-  var phone = window.matchMedia('(max-width: 900px)');
+  var stacked = window.matchMedia('(max-width: 900px), (max-aspect-ratio: 9/10)');   // same query as hero.css
   var state = 'home';
   var heroOnly = document.body.classList.contains('hero-only');   // sections below the hero are hidden
 
@@ -28,36 +26,33 @@
     });
   }
 
-  // Desktop: the 823px-tall stage is scaled to fit; on screens wider than the design it gets wider, until
-  // the card reaches CARD_MAX. Past that the stage is centred. The navigation uses the same scale and offset
-  // so it lines up with the artwork. Phones use a stacked CSS layout.
+  // Desktop: the 823px-tall stage is scaled to fit; on screens wider than the design it just gets wider,
+  // so the card always runs the full width. The navigation uses the same scale so it lines up with the
+  // artwork. Phones and upright screens use a stacked CSS layout.
   function layout() {
     var vw = hero.parentElement.clientWidth, vh = window.innerHeight, k, h;
-    if (!phone.matches) {
-      k = Math.min(vw / DESIGN_W, vh / DESIGN_H, CARD_MAX / (DESIGN_W - 2 * CARD_INSET));
+    if (!stacked.matches) {
+      k = Math.min(vw / DESIGN_W, vh / DESIGN_H);
       h = heroOnly ? vh : Math.min(vh, Math.ceil(DESIGN_H * k));
-      var extra = heroOnly ? Math.max(0, Math.min(MAX_GROW, vh / k - DESIGN_H)) : 0;   // squarer screens: the stage grows downwards
-      var stageW = Math.min(vw, CARD_MAX + 2 * CARD_INSET * k), ox = (vw - stageW) / 2;
+      var extra = heroOnly ? Math.max(0, vh / k - DESIGN_H) : 0;     // squarer screens: the stage grows downwards
+      // the backgrounds are only enlarged when the card is taller, or (ultra-wide monitors) wider, than they are
+      var g = Math.max((697 + extra) / 697, (vw / k - 66) / 2386);
       hero.style.setProperty('--x', extra.toFixed(1) + 'px');
-      hero.style.setProperty('--g', ((697 + extra) / 697).toFixed(4));
-      stage.style.width = (stageW / k).toFixed(1) + 'px';
-      stage.style.left = ox.toFixed(1) + 'px';
-      hero.classList.toggle('is-boxed', ox > 0.5);
+      hero.style.setProperty('--g', g.toFixed(4));
+      stage.style.width = (vw / k).toFixed(1) + 'px';
       hero.style.height = h + 'px';
       hero.style.setProperty('--k', k.toFixed(4));
-      hero.style.setProperty('--ox', ox.toFixed(1) + 'px');
       document.documentElement.style.setProperty('--nk', k.toFixed(4));
-      document.documentElement.style.setProperty('--nox', ox.toFixed(1) + 'px');
     } else {
       h = Math.max(vh, 520);
       stage.style.width = '';
-      stage.style.left = '';
-      hero.classList.remove('is-boxed');
       hero.style.height = h + 'px';
       hero.style.setProperty('--x', '0px');
       hero.style.setProperty('--g', '1');
-      hero.style.setProperty('--mh', Math.min(0.82, (vw - 74) / 438).toFixed(3));
-      hero.style.setProperty('--ms', Math.max(0.6, Math.min(1, (vw - 44) / 340, (h - 73 - 62 - 28) / 632)).toFixed(3));
+      var tablet = vw >= 600;                                  // more room: let the lettering and slide columns grow
+      hero.style.setProperty('--mh', Math.min(tablet ? 1.25 : 0.82, (vw - 74) / 438).toFixed(3));
+      hero.style.setProperty('--ms', Math.max(0.6, Math.min(tablet ? 1.5 : 1, (vw - 44) / 340, (h - 73 - 62 - 28) / 632)).toFixed(3));
+      document.documentElement.style.setProperty('--nk', (vw / DESIGN_W).toFixed(4));   // wide upright screens keep the full menu
     }
   }
 

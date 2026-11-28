@@ -2,10 +2,9 @@
    Homepage hero — built from the design frames (1326 × 823)
    "Frame 2" = home, "Frame 211" = aluminium; uPVC is its mirror twin.
 
-   .stage is laid out in design pixels and scaled by --k. On screens
-   wider than the design it gets wider (home is centred, aluminium hangs
-   off the left, uPVC off the right) until the card is 1500px wide; past
-   that the stage stays centred with white either side (layout() in main.js).
+   .stage is laid out in design pixels and scaled by --k. Its height is
+   always 823; on screens wider than the design it simply gets wider
+   (home is centred, aluminium hangs off the left, uPVC off the right).
    ========================================================= */
 
 .hero {
@@ -55,10 +54,6 @@ html:has(body.hero-only), body.hero-only, body.hero-only > main { background: #f
 [data-state="upvc"] .srk--home { opacity: 0; translate: 150px 0; }
 [data-state="alu"]  .srk--alu,
 [data-state="upvc"] .srk--upvc { opacity: 1; translate: 0 0; transition-delay: .05s; }
-
-/* once the card has reached its maximum width, the pointing photos stay inside it instead of running into the white */
-.srk-sides { position: absolute; inset: 0; pointer-events: none; }
-.hero.is-boxed .srk-sides { clip-path: inset(0 33px -2000px 33px); }
 
 /* ---------- text: fades out, is swapped while invisible, fades back in ---------- */
 .htext { opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s; }
@@ -129,7 +124,7 @@ html:has(body.hero-only), body.hero-only, body.hero-only > main { background: #f
 
 /* ---------- hover cue (home slide only) and touch switch ---------- */
 .hero__hint {
-  position: absolute; right: calc(var(--ox, 0px) + var(--k) * 51px); top: calc(var(--k) * (758px + var(--x, 0px))); transform: translateY(-100%); z-index: 30;
+  position: absolute; right: calc(var(--k) * 51px); top: calc(var(--k) * (758px + var(--x, 0px))); transform: translateY(-100%); z-index: 30;
   display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; pointer-events: none;
   background: rgba(20,20,20,.62); color: #fff; white-space: nowrap;
   font-family: var(--font-ui); font-weight: 600; font-size: 10px; letter-spacing: 1.3px; text-transform: uppercase;
@@ -169,12 +164,12 @@ html.intro .hero__hint { animation: intro-fade .6s 2.6s ease backwards; }
   .home .nav .nav__txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .home .nav__links { display: block; padding: 0; opacity: 1; }
   .home .nav__links a { position: absolute; top: calc(34 * var(--n)); height: calc(12 * var(--n)); }
-  .home .nav__links a:nth-child(1) { left: calc(var(--nox, 0px) + 32 * var(--n));    width: calc(44 * var(--n)); }
-  .home .nav__links a:nth-child(2) { left: calc(var(--nox, 0px) + 90.5 * var(--n));  width: calc(49 * var(--n)); }
-  .home .nav__links a:nth-child(3) { left: calc(var(--nox, 0px) + 155.5 * var(--n)); width: calc(68.5 * var(--n)); }
+  .home .nav__links a:nth-child(1) { left: calc(32 * var(--n));    width: calc(44 * var(--n)); }
+  .home .nav__links a:nth-child(2) { left: calc(90.5 * var(--n));  width: calc(49 * var(--n)); }
+  .home .nav__links a:nth-child(3) { left: calc(155.5 * var(--n)); width: calc(68.5 * var(--n)); }
   .home .nav__logo { left: calc(50% - 91.5 * var(--n)); top: calc(24 * var(--n)); transform: none; }
   .home .nav__logo img { width: calc(166 * var(--n)); height: calc(31 * var(--n)); }
-  .home .nav__cta { position: absolute; right: calc(var(--nox, 0px) + 25.5 * var(--n)); top: calc(24 * var(--n)); width: calc(151 * var(--n)); height: calc(31 * var(--n)); opacity: 1; }
+  .home .nav__cta { position: absolute; right: calc(25.5 * var(--n)); top: calc(24 * var(--n)); width: calc(151 * var(--n)); height: calc(31 * var(--n)); opacity: 1; }
   .home .nav__cta .btn-outline { width: 100%; padding: 0; border: 0; transition: opacity .2s; }
   .home .nav__cta .btn-outline:hover { opacity: .65; }
 }
@@ -184,10 +179,11 @@ html.intro .hero__hint { animation: intro-fade .6s 2.6s ease backwards; }
 }
 
 /* ---------------------------------------------------------
-   PHONES / small tablets — the design is desktop only, so the same
-   artwork is re-stacked: card below the menu, texts at the top
+   PHONES and any upright screen (tablets) — the design is landscape only,
+   so the same artwork is re-stacked: card below the menu, texts at the top.
+   Keep this query the same as "stacked" in main.js.
    --------------------------------------------------------- */
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-aspect-ratio: 9/10) {
   .stage { width: 100%; height: 100%; transform: none; }
   .hcard, [data-state="alu"] .hcard, [data-state="upvc"] .hcard { left: 10px; right: 10px; top: var(--nav-h); height: auto; bottom: 62px; border-radius: 16px; }
   .hcard__in { left: 0; top: 0; width: 100%; height: 100%; }
