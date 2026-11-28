@@ -14,6 +14,9 @@
   var hero = document.getElementById('hero');
   var stage = document.getElementById('stage');
   var DESIGN_W = 1326, DESIGN_H = 823;
+  var CARD_INSET = 33, CARD_MAX = 1500;   // design px each side of the card; widest the card may get on screen (CSS px)
+  var MAX_GROW = 120;                     // design px the card may grow downwards, so the wall is never zoomed far
+  var card = hero.querySelector('.hcard');
   var phone = window.matchMedia('(max-width: 900px)');
   var state = 'home';
   var heroOnly = document.body.classList.contains('hero-only');   // sections below the hero are hidden
@@ -25,23 +28,31 @@
     });
   }
 
-  // Desktop: the 823px-tall stage is scaled to fit; on screens wider than the design it just gets wider.
-  // The navigation uses the same scale so it lines up with the artwork. Phones use a stacked CSS layout.
+  // Desktop: the 823px-tall stage is scaled to fit; on screens wider than the design it gets wider, until
+  // the card reaches CARD_MAX. Past that the stage is centred. The navigation uses the same scale and offset
+  // so it lines up with the artwork. Phones use a stacked CSS layout.
   function layout() {
     var vw = hero.parentElement.clientWidth, vh = window.innerHeight, k, h;
     if (!phone.matches) {
-      k = Math.min(vw / DESIGN_W, vh / DESIGN_H);
+      k = Math.min(vw / DESIGN_W, vh / DESIGN_H, CARD_MAX / (DESIGN_W - 2 * CARD_INSET));
       h = heroOnly ? vh : Math.min(vh, Math.ceil(DESIGN_H * k));
-      var extra = heroOnly ? Math.max(0, vh / k - DESIGN_H) : 0;     // squarer screens: the stage grows downwards
+      var extra = heroOnly ? Math.max(0, Math.min(MAX_GROW, vh / k - DESIGN_H)) : 0;   // squarer screens: the stage grows downwards
+      var stageW = Math.min(vw, CARD_MAX + 2 * CARD_INSET * k), ox = (vw - stageW) / 2;
       hero.style.setProperty('--x', extra.toFixed(1) + 'px');
       hero.style.setProperty('--g', ((697 + extra) / 697).toFixed(4));
-      stage.style.width = (vw / k).toFixed(1) + 'px';
+      stage.style.width = (stageW / k).toFixed(1) + 'px';
+      stage.style.left = ox.toFixed(1) + 'px';
+      hero.classList.toggle('is-boxed', ox > 0.5);
       hero.style.height = h + 'px';
       hero.style.setProperty('--k', k.toFixed(4));
+      hero.style.setProperty('--ox', ox.toFixed(1) + 'px');
       document.documentElement.style.setProperty('--nk', k.toFixed(4));
+      document.documentElement.style.setProperty('--nox', ox.toFixed(1) + 'px');
     } else {
       h = Math.max(vh, 520);
       stage.style.width = '';
+      stage.style.left = '';
+      hero.classList.remove('is-boxed');
       hero.style.height = h + 'px';
       hero.style.setProperty('--x', '0px');
       hero.style.setProperty('--g', '1');
@@ -84,9 +95,16 @@
       setState(next);
     }, wait);
   }
+  function inCard(e) {
+    var r = card.getBoundingClientRect();
+    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  }
+  // as soon as the pointer is off the card, drop anything pending and return to the home view
+  function leaveCard() { cancelHover(); armed = true; setState('home'); }
   hero.addEventListener('pointermove', function (e) {
     if (e.pointerType !== 'mouse' || !canHover.matches) return;
-    var r = hero.getBoundingClientRect(), f = (e.clientX - r.left) / r.width, want = state;
+    if (!inCard(e)) { leaveCard(); return; }           // white space around the card: hover is off
+    var r = card.getBoundingClientRect(), f = (e.clientX - r.left) / r.width, want = state;
     if (state === 'home') {
       // sides re-open once the pointer has been through the middle, or is pushed on to the far edge
       if (!armed && ((f > 0.3 && f < 0.7) || ((f < 0.12 || f > 0.88) && Date.now() - lastChange > 600))) armed = true;
@@ -97,13 +115,10 @@
     }
     queue(want, want === 'home' ? 40 : 110);
   }, { passive: true });
-  // moving the mouse out of the hero (to the menu or off the window) also brings the home view back
+  // the menu and the window edge are outside the hero, so they need their own event
   hero.addEventListener('pointerleave', function (e) {
-    if (e.pointerType !== 'mouse') return;
-    cancelHover(); armed = true;
-    hoverT = setTimeout(function () { setState('home'); }, 250);
+    if (e.pointerType === 'mouse' && canHover.matches) leaveCard();
   });
-  hero.addEventListener('pointerenter', cancelHover);
 
   // First click opens a side; once it is open a click anywhere in the hero continues to that system's page.
   hero.addEventListener('click', function (e) {
@@ -114,8 +129,10 @@
       if (t.tagName === 'A' && state === go) { if (recent) e.preventDefault(); return; }   // already open → follow the link
       if (t.tagName === 'A') e.preventDefault();
       setState(go);
+    } else if (!inCard(e)) {
+      return;                                             // clicks on the white space do nothing
     } else if (state === 'home') {
-      var r = hero.getBoundingClientRect();
+      var r = card.getBoundingClientRect();
       setState(e.clientX - r.left < r.width / 2 ? 'upvc' : 'alu');
     } else if (!recent) {
       window.location.href = PAGES[state];

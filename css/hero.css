@@ -2,9 +2,10 @@
    Homepage hero — built from the design frames (1326 × 823)
    "Frame 2" = home, "Frame 211" = aluminium; uPVC is its mirror twin.
 
-   .stage is laid out in design pixels and scaled by --k. Its height is
-   always 823; on screens wider than the design it simply gets wider
-   (home is centred, aluminium hangs off the left, uPVC off the right).
+   .stage is laid out in design pixels and scaled by --k. On screens
+   wider than the design it gets wider (home is centred, aluminium hangs
+   off the left, uPVC off the right) until the card is 1500px wide; past
+   that the stage stays centred with white either side (layout() in main.js).
    ========================================================= */
 
 .hero {
@@ -55,6 +56,10 @@ html:has(body.hero-only), body.hero-only, body.hero-only > main { background: #f
 [data-state="alu"]  .srk--alu,
 [data-state="upvc"] .srk--upvc { opacity: 1; translate: 0 0; transition-delay: .05s; }
 
+/* once the card has reached its maximum width, the pointing photos stay inside it instead of running into the white */
+.srk-sides { position: absolute; inset: 0; pointer-events: none; }
+.hero.is-boxed .srk-sides { clip-path: inset(0 33px -2000px 33px); }
+
 /* ---------- text: fades out, is swapped while invisible, fades back in ---------- */
 .htext { opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s; }
 [data-text="home"] .htext--home,
@@ -93,30 +98,38 @@ html:has(body.hero-only), body.hero-only, body.hero-only > main { background: #f
 .side--alu  { left: 410.35px; }
 .side--upvc { left: calc(100% - 745.35px); }
 
-.side--alu .side__art      { left: -222.35px; top: 159.5px; width: 175px; height: 113px; }
-.side--alu .side__title    { left: -.35px; top: 184.5px; width: 323px; height: 198px; }
-.side--alu .side__features { left: -12.35px; top: 414px; width: 309px; height: 207px; }
-
+.side--alu .side__art { left: -222.35px; top: 159.5px; width: 175px; height: 113px; }
 /* uPVC twin: mirrored placement, dark lettering on the light room */
 .side--upvc .side__art { left: 347px; top: 159px; width: 241px; height: 112.6px; opacity: .72; }
-.side--upvc .side__title {
-  left: 2px; top: 180px; white-space: nowrap;
-  font-family: 'Poppins', var(--font); font-weight: 600; font-size: 54.6px; line-height: 52px; letter-spacing: -.4px; text-transform: uppercase;
-  color: #36403e;
-  background: linear-gradient(112deg, rgba(54,64,62,.62) 0%, #36403e 34%, #36403e 64%, rgba(54,64,62,.66) 100%);
+
+.side__title {
+  left: 0; top: 181px; white-space: nowrap;
+  font-family: 'Poppins', var(--font); font-weight: 600; font-size: 44px; line-height: 49px; letter-spacing: -.3px; text-transform: uppercase;
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
-.side--upvc .side__icons { left: -12.35px; top: 414px; width: 70px; height: 207px; }
-.side--upvc .side__list { left: 75.5px; top: 417.5px; padding: 0; list-style: none; font-family: 'Inter', var(--font); white-space: nowrap; }
-.side--upvc .side__list li { height: 78px; }
-.side--upvc .side__list b { display: block; font-weight: 600; font-size: 16.8px; line-height: 22px; letter-spacing: -.1px; color: rgba(34,42,40,.88); }
-.side--upvc .side__list span { display: block; margin-top: 3px; font-size: 11.5px; line-height: 15px; color: rgba(34,42,40,.72); }
+.side--alu .side__title {
+  color: #e4e5e5;
+  background-image: linear-gradient(112deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,.84) 34%, rgba(255,255,255,.84) 66%, rgba(255,255,255,.52) 100%);
+}
+.side--upvc .side__title {
+  color: #36403e;
+  background-image: linear-gradient(112deg, rgba(54,64,62,.62) 0%, #36403e 34%, #36403e 64%, rgba(54,64,62,.66) 100%);
+}
+
+.side__list { left: 0; top: 413px; width: 336px; padding: 0; list-style: none; font-family: 'Inter', var(--font); }
+.side__list li { display: flex; align-items: center; gap: 24px; height: 76px; }
+.side__ico { flex: none; width: 48px; height: 48px; }
+.side__list p { margin: 0; white-space: nowrap; font-size: 17px; line-height: 22px; letter-spacing: -.1px; }
+.side--alu .side__list p { color: rgba(255,255,255,.86); }
+.side--alu .side__ico { color: rgba(255,255,255,.7); }
+.side--upvc .side__list p { color: rgba(34,42,40,.86); }
+.side--upvc .side__ico { color: rgba(47,58,56,.68); }
 
 .hero .sr, .nav .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- hover cue (home slide only) and touch switch ---------- */
 .hero__hint {
-  position: absolute; left: 50%; top: calc(var(--k) * (730px + var(--x, 0px))); transform: translateX(-50%); z-index: 30;
+  position: absolute; right: calc(var(--ox, 0px) + var(--k) * 51px); top: calc(var(--k) * (758px + var(--x, 0px))); transform: translateY(-100%); z-index: 30;
   display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; pointer-events: none;
   background: rgba(20,20,20,.62); color: #fff; white-space: nowrap;
   font-family: var(--font-ui); font-weight: 600; font-size: 10px; letter-spacing: 1.3px; text-transform: uppercase;
@@ -156,12 +169,12 @@ html.intro .hero__hint { animation: intro-fade .6s 2.6s ease backwards; }
   .home .nav .nav__txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .home .nav__links { display: block; padding: 0; opacity: 1; }
   .home .nav__links a { position: absolute; top: calc(34 * var(--n)); height: calc(12 * var(--n)); }
-  .home .nav__links a:nth-child(1) { left: calc(32 * var(--n));    width: calc(44 * var(--n)); }
-  .home .nav__links a:nth-child(2) { left: calc(90.5 * var(--n));  width: calc(49 * var(--n)); }
-  .home .nav__links a:nth-child(3) { left: calc(155.5 * var(--n)); width: calc(68.5 * var(--n)); }
+  .home .nav__links a:nth-child(1) { left: calc(var(--nox, 0px) + 32 * var(--n));    width: calc(44 * var(--n)); }
+  .home .nav__links a:nth-child(2) { left: calc(var(--nox, 0px) + 90.5 * var(--n));  width: calc(49 * var(--n)); }
+  .home .nav__links a:nth-child(3) { left: calc(var(--nox, 0px) + 155.5 * var(--n)); width: calc(68.5 * var(--n)); }
   .home .nav__logo { left: calc(50% - 91.5 * var(--n)); top: calc(24 * var(--n)); transform: none; }
   .home .nav__logo img { width: calc(166 * var(--n)); height: calc(31 * var(--n)); }
-  .home .nav__cta { position: absolute; right: calc(25.5 * var(--n)); top: calc(24 * var(--n)); width: calc(151 * var(--n)); height: calc(31 * var(--n)); opacity: 1; }
+  .home .nav__cta { position: absolute; right: calc(var(--nox, 0px) + 25.5 * var(--n)); top: calc(24 * var(--n)); width: calc(151 * var(--n)); height: calc(31 * var(--n)); opacity: 1; }
   .home .nav__cta .btn-outline { width: 100%; padding: 0; border: 0; transition: opacity .2s; }
   .home .nav__cta .btn-outline:hover { opacity: .65; }
 }
