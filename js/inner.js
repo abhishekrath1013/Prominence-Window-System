@@ -125,9 +125,21 @@
   if (form) {
     var pre = (document.body.getAttribute('data-interest') || '');
     if (pre && form.interest) { $$('option', form.interest).forEach(function (o) { if (o.textContent.indexOf(pre) === 0) form.interest.value = o.textContent; }); }
+    var phone = form.elements.phone;
+    // A mobile number is 10 digits. A 0 (or +91) typed in front is accepted and removed, so only the 10 digits are sent.
+    var cleanPhone = function (value) {
+      var digits = value.replace(/[\s().-]/g, '').replace(/^\+91/, '').replace(/^0/, '');
+      return /^[1-9]\d{9}$/.test(digits) ? digits : '';
+    };
+    var checkPhone = function () {
+      phone.setCustomValidity(!phone.value || cleanPhone(phone.value) ? '' : 'Please enter a 10-digit mobile number.');
+    };
+    phone.addEventListener('input', checkPhone);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      checkPhone();                                  // also covers numbers filled in by the browser
       if (!form.reportValidity()) return;
+      phone.value = cleanPhone(phone.value);         // what gets sent: the 10 digits, without the 0
       // TODO: POST to your CRM / form endpoint
       $('#lead-ok').hidden = false;
       form.reset();

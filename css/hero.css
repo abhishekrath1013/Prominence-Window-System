@@ -48,8 +48,8 @@ html:has(body.hero-only), body.hero-only, body.hero-only > main { background: #f
 /* ---------- the man (he breaks out of the bottom of the card) ---------- */
 .srk { position: absolute; pointer-events: none; transition: opacity .38s ease, translate .7s var(--ease-out); }
 .srk--home { left: calc(50% - 478.19px); top: calc(107.34px + var(--x, 0px)); width: 966.34px; height: 1222.79px; }
-.srk--alu  { left: -142.91px; top: calc(122.28px + var(--x, 0px)); width: 524.5px; height: 1216.31px; opacity: 0; translate: -170px 0; }
-.srk--upvc { left: calc(100% - 381.59px); top: calc(122.28px + var(--x, 0px)); width: 524.5px; height: 1216.31px; opacity: 0; translate: 170px 0; }
+.srk--alu  { left: -44px; top: calc(122px + var(--x, 0px)); width: 446px; height: 1191px; opacity: 0; translate: -170px 0; }
+.srk--upvc { left: calc(100% - 431px); top: calc(124px + var(--x, 0px)); width: 485px; height: 873px; opacity: 0; translate: 170px 0; }
 [data-state="alu"]  .srk--home { opacity: 0; translate: -150px 0; }
 [data-state="upvc"] .srk--home { opacity: 0; translate: 150px 0; }
 [data-state="alu"]  .srk--alu,
@@ -95,7 +95,7 @@ html:has(body.hero-only), body.hero-only, body.hero-only > main { background: #f
 
 .side--alu .side__art { left: -222.35px; top: 159.5px; width: 175px; height: 113px; }
 /* uPVC twin: mirrored placement, dark lettering on the light room */
-.side--upvc .side__art { left: 347px; top: 159px; width: 241px; height: 112.6px; opacity: .72; }
+.side--upvc .side__art { left: 338px; top: 164px; width: 218px; height: 102px; opacity: .72; }
 
 .side__title {
   left: 0; top: 181px; white-space: nowrap;
@@ -204,6 +204,24 @@ html.intro .hero__hint { animation: intro-fade .6s 2.6s ease backwards; }
 
   .hero__switch { display: flex; bottom: 12px; }
   .hero__hint { display: none; }
+}
+
+/* phones: smaller headline lettering, each block centred in its own half of the card;
+   the buttons keep their size, so they stay easy to tap */
+@media (max-width: 600px) {
+  .tl { left: calc(25% + 3px - 122.7px); transform-origin: 122.7px 0; }        /* 122.7 = centre of the button */
+  .tr { left: calc(75% - 3px - 113.4px); right: auto; transform-origin: 113.4px 0; }
+  /* both blocks sit low, just above the man's head: max(40%, 250px) is where his picture starts, 157px is the height
+     of the taller block before scaling, 30px is the space left above his head */
+  .tl, .tr { top: max(calc(var(--nav-h) + 26px), calc(max(40%, 250px) - 157px * var(--mh, .78) - 30px)); }
+  .tl .tl__art { transform: translateX(16.7px) scale(.7); transform-origin: 50% 100%; }
+  .tr .tr__art { transform: translateX(35.9px) scale(.7); transform-origin: 50% 100%;
+    /* down here the white lettering is over the pale sky, so it needs a soft shadow to stay readable */
+    filter: drop-shadow(0 0 7px rgba(30, 26, 34, .6)) drop-shadow(0 1px 2px rgba(30, 26, 34, .45)); }
+  .side--alu .side__art, .side--upvc .side__art { transform: scale(.55); }
+  .side__title { top: 168px; font-size: 27px; line-height: 32px; }
+  .side__list { top: 326px; }
+  .side .hbtn { top: 576px; }
 }
 
 /* ---------------------------------------------------------
