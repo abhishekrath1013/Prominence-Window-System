@@ -20,6 +20,10 @@ CONTACT_PAGE = '/prominance-contact-us/'                        # menu "Get a Fr
 FOOTER_LINKS = {'Downloads': '/prominance-upvc-windows-downloads/',
                 'Privacy &amp; Cookies Policy': '/privacy-cookies-policy/',
                 'Terms &amp; Conditions': '/terms-conditions/'}
+SIDE_PAGES = {                                     # where the two sides of the first screen lead ON WORDPRESS
+    'https://prominence-upvc-windows.vercel.app/': 'https://prominance.com/upvc-windows/',
+    'https://prominence-aluminium-website.vercel.app/': 'https://uniframe.com/',
+}
 INLINE_LIMIT = 25 * 1024                           # SVGs and images smaller than this are built into the HTML
 
 OUT = os.path.dirname(os.path.abspath(__file__))
@@ -228,6 +232,11 @@ markup = must_replace(markup, 'id="nav"', 'id="pws-nav"', 1)
 main_js = must_replace(main_js, "getElementById('nav')", "getElementById('pws-nav')", 1)
 main_js = must_replace(main_js, """'#nav a[href="#why"], #nav a[href="#contact"]'""", """'#pws-nav a[href="#why"], #pws-nav a[href="#contact"]'""", 1)
 menu_js = must_replace(menu_js, "getElementById('nav')", "getElementById('pws-nav')", 1)
+
+# the website and the WordPress page lead to different uPVC / Aluminium sites
+for site, wordpress in SIDE_PAGES.items():
+    markup = must_replace(markup, 'href="%s"' % site, 'href="%s"' % wordpress, 2)
+    main_js = must_replace(main_js, "'%s'" % site, "'%s'" % wordpress, 1)
 
 # until the colour-graded factory photo is uploaded, the page shows the ungraded one that is already on the site
 markup = must_replace(markup, '<img src="assets/factory-campus.jpg"',

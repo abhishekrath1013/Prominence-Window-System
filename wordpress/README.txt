@@ -108,7 +108,8 @@ BEFORE YOU GO LIVE
     build-wordpress.py and rebuild.
     "Learn more" and "Still have a question? Talk to us" scroll to the form on this page.
   * On the first screen, the uPVC side opens https://prominance.com/upvc-windows/ and the
-    Aluminium side opens https://uniframe.com/ (set in index.html and js/main.js).
+    Aluminium side opens https://uniframe.com/ (set in SIDE_PAGES at the top of build-wordpress.py;
+    the website itself uses the two Vercel sites).
 
 
 MADE FOR YOUR THEME (EasyWeb) - already inside the code, nothing to set up

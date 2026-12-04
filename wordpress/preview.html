@@ -310,7 +310,7 @@ html { scroll-behavior: auto; }
 #pws-root:not(#_):not(#_) .hero__clip { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 0; transform: scale(calc(1 - var(--p, 0) * .04)); }
 #pws-root:not(#_):not(#_).home .showcase { box-shadow: none; }
 #pws-root:not(#_):not(#_) .hero::after { content: ''; position: absolute; inset: 0; z-index: 40; background: #000; opacity: calc(var(--p, 0) * .55); pointer-events: none; }
-#pws-root:not(#_):not(#_) .stage { position: absolute; left: 0; top: 0; width: 1326px; height: calc(823px + var(--x, 0px)); transform-origin: 0 0; transform: scale(var(--k)); }
+#pws-root:not(#_):not(#_) .stage { position: absolute; left: 0; top: calc(var(--k, 1) * var(--lift, 0px) * -1); width: 1326px; height: calc(823px + var(--x, 0px)); transform-origin: 0 0; transform: scale(var(--k)); }
 #pws-root:not(#_):not(#_) .stage img { max-width: none; -webkit-user-select: none; user-select: none; }
 #pws-root:not(#_):not(#_) .hcard { position: absolute; left: 33px; right: 33px; top: 79px; height: calc(697px + var(--x, 0px)); overflow: hidden; border-radius: 19px; background: #c3c3c3; isolation: isolate; transition: height .7s var(--ease-out); }
 #pws-root:not(#_):not(#_) [data-state="alu"] .hcard, #pws-root:not(#_):not(#_) [data-state="upvc"] .hcard { height: calc(683px + var(--x, 0px)); }
@@ -364,7 +364,7 @@ html { scroll-behavior: auto; }
 #pws-root:not(#_):not(#_) .side--upvc .side__list p { color: rgba(34,42,40,.86); }
 #pws-root:not(#_):not(#_) .side--upvc .side__ico { color: rgba(47,58,56,.68); }
 #pws-root:not(#_):not(#_) .hero .sr, #pws-root:not(#_):not(#_) .nav .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-#pws-root:not(#_):not(#_) .hero__hint { position: absolute; right: calc(var(--k) * 51px); top: calc(var(--k) * (758px + var(--x, 0px))); transform: translateY(-100%); z-index: 30; display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; pointer-events: none; background: rgba(20,20,20,.62); color: #fff; white-space: nowrap; font-family: var(--font-ui); font-weight: 600; font-size: 10px; letter-spacing: 1.3px; text-transform: uppercase; opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+#pws-root:not(#_):not(#_) .hero__hint { position: absolute; right: calc(var(--k) * 51px); top: calc(var(--k) * (758px + var(--x, 0px) - var(--lift, 0px))); transform: translateY(-100%); z-index: 30; display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; pointer-events: none; background: rgba(20,20,20,.62); color: #fff; white-space: nowrap; font-family: var(--font-ui); font-weight: 600; font-size: 10px; letter-spacing: 1.3px; text-transform: uppercase; opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
 #pws-root:not(#_):not(#_) .hero[data-state="home"] .hero__hint { opacity: 1; visibility: visible; transition: opacity .3s .2s, visibility 0s .2s; }
 html.intro #pws-root:not(#_):not(#_) .hero__hint { animation: intro-fade .6s 2.6s ease backwards; }
 #pws-root:not(#_):not(#_) .hero__hint i { font-style: normal; font-size: 13px; animation: hint-l 1.6s ease-in-out infinite; }
@@ -895,7 +895,9 @@ document.documentElement.classList.add('intro');
     if (!stacked.matches) {
       k = Math.min(vw / DESIGN_W, vh / DESIGN_H);
       h = heroOnly ? vh : Math.min(vh, Math.ceil(DESIGN_H * k));
-      var extra = heroOnly ? Math.max(0, vh / k - DESIGN_H) : 0;     // squarer screens: the stage grows downwards
+      var lift = heroOnly ? 46 : 0;      // no menu bar in this mode: the artwork moves up, from 79px to the 33px side margin
+      var extra = heroOnly ? Math.max(0, vh / k + lift - DESIGN_H) : 0;     // the stage grows downwards to fill the screen
+      hero.style.setProperty('--lift', lift + 'px');
       // the backgrounds are only enlarged when the card is taller, or (ultra-wide monitors) wider, than they are
       var g = Math.max((697 + extra) / 697, (vw / k - 66) / 2386);
       hero.style.setProperty('--x', extra.toFixed(1) + 'px');
@@ -907,6 +909,7 @@ document.documentElement.classList.add('intro');
     } else {
       h = Math.max(vh, 520);
       stage.style.width = '';
+      hero.style.setProperty('--lift', '0px');
       hero.style.height = h + 'px';
       hero.style.setProperty('--x', '0px');
       hero.style.setProperty('--g', '1');

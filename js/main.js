@@ -34,7 +34,9 @@
     if (!stacked.matches) {
       k = Math.min(vw / DESIGN_W, vh / DESIGN_H);
       h = heroOnly ? vh : Math.min(vh, Math.ceil(DESIGN_H * k));
-      var extra = heroOnly ? Math.max(0, vh / k - DESIGN_H) : 0;     // squarer screens: the stage grows downwards
+      var lift = heroOnly ? 46 : 0;      // no menu bar in this mode: the artwork moves up, from 79px to the 33px side margin
+      var extra = heroOnly ? Math.max(0, vh / k + lift - DESIGN_H) : 0;     // the stage grows downwards to fill the screen
+      hero.style.setProperty('--lift', lift + 'px');
       // the backgrounds are only enlarged when the card is taller, or (ultra-wide monitors) wider, than they are
       var g = Math.max((697 + extra) / 697, (vw / k - 66) / 2386);
       hero.style.setProperty('--x', extra.toFixed(1) + 'px');
@@ -46,6 +48,7 @@
     } else {
       h = Math.max(vh, 520);
       stage.style.width = '';
+      hero.style.setProperty('--lift', '0px');
       hero.style.height = h + 'px';
       hero.style.setProperty('--x', '0px');
       hero.style.setProperty('--g', '1');
@@ -72,7 +75,7 @@
 
   var canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
   // Where each side continues to
-  var PAGES = { alu: 'https://uniframe.com/', upvc: 'https://prominance.com/upvc-windows/' };
+  var PAGES = { alu: 'https://prominence-aluminium-website.vercel.app/', upvc: 'https://prominence-upvc-windows.vercel.app/' };
   var lastChange = 0;
 
   // Hover to explore (mouse / trackpad). Moving to the left or right of the home view opens that side.
