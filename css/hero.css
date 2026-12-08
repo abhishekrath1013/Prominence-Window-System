@@ -18,16 +18,17 @@
 .home .showcase { box-shadow: none; }
 /* as the next section covers the hero it dims slightly */
 .hero::after { content: ''; position: absolute; inset: 0; z-index: 40; background: #000; opacity: calc(var(--p, 0) * .55); pointer-events: none; }
-.stage { position: absolute; left: 0; top: calc(var(--k, 1) * var(--lift, 0px) * -1); width: 1326px; height: calc(823px + var(--x, 0px)); transform-origin: 0 0; transform: scale(var(--k)); }
+.stage { position: absolute; left: 0; top: 0; width: 1326px; height: calc(823px + var(--x, 0px)); transform-origin: 0 0; transform: scale(var(--k)); }
 .stage img { max-width: none; -webkit-user-select: none; user-select: none; }
 
 /* Hero-only mode: the homepage is just the hero. The other sections stay in index.html;
    remove "hero-only" from <body> to show them again. */
 .hero-only main > section:not(.hero), .hero-only .footer { display: none !important; }
 html:has(body.hero-only), body.hero-only, body.hero-only > main { background: #fff; }
-/* ...and no menu bar either: the artwork moves up into its place (--lift on desktop, set in main.js; --nav-h on phones) */
-.hero-only .nav { display: none !important; }
-body.hero-only { --nav-h: 10px; }
+/* ...and the top bar carries the logo only, centred: no menu links, no "Get a Free Quote", no phone menu button */
+.hero-only .nav__links, .hero-only .nav__cta, .hero-only .nm__btn, .hero-only .nm__panel { display: none !important; }
+body.hero-only .nav .nav__logo { left: 50% !important; transform: translateX(-50%) !important; }
+@media (max-width: 900px) { body.hero-only .nav .nav__logo { top: 50% !important; transform: translate(-50%, -50%) !important; } }
 
 /* ---------- the rounded photo card ---------- */
 .hcard {
@@ -127,7 +128,7 @@ body.hero-only { --nav-h: 10px; }
 
 /* ---------- hover cue (home slide only) and touch switch ---------- */
 .hero__hint {
-  position: absolute; right: calc(var(--k) * 51px); top: calc(var(--k) * (758px + var(--x, 0px) - var(--lift, 0px))); transform: translateY(-100%); z-index: 30;
+  position: absolute; right: calc(var(--k) * 51px); top: calc(var(--k) * (758px + var(--x, 0px))); transform: translateY(-100%); z-index: 30;
   display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; pointer-events: none;
   background: rgba(20,20,20,.62); color: #fff; white-space: nowrap;
   font-family: var(--font-ui); font-weight: 600; font-size: 10px; letter-spacing: 1.3px; text-transform: uppercase;
