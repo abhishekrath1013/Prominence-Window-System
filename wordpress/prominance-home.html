@@ -304,27 +304,28 @@ html { scroll-behavior: auto; }
 #pws-root:not(#_):not(#_) .hero::after { content: ''; position: absolute; inset: 0; z-index: 40; background: #000; opacity: calc(var(--p, 0) * .55); pointer-events: none; }
 #pws-root:not(#_):not(#_) .stage { position: absolute; left: 0; top: 0; width: 1326px; height: calc(823px + var(--x, 0px)); transform-origin: 0 0; transform: scale(var(--k)); }
 #pws-root:not(#_):not(#_) .stage img { max-width: none; -webkit-user-select: none; user-select: none; }
-#pws-root:not(#_):not(#_) .expo { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15,15,20,.55); opacity: 0; transition: opacity .35s ease; }
+#pws-root:not(#_):not(#_) .expo { position: fixed; right: 20px; bottom: 20px; z-index: 200; width: min(340px, calc(100vw - 32px)); pointer-events: none; opacity: 0; transform: translateX(24px); transition: opacity .4s ease, transform .4s ease; }
 #pws-root:not(#_):not(#_) .expo[hidden] { display: none; }
-#pws-root:not(#_):not(#_) .expo.is-open { opacity: 1; }
-#pws-root:not(#_):not(#_) .expo__box { position: relative; width: min(520px, 100%, calc((100svh - 32px - 76px))); background: #fff; border-radius: 14px; box-shadow: 0 24px 70px rgba(0,0,0,.35); transform: translateY(14px) scale(.98); transition: transform .35s ease; }
-#pws-root:not(#_):not(#_) .expo.is-open .expo__box { transform: none; }
+#pws-root:not(#_):not(#_) .expo.is-open { opacity: 1; transform: none; pointer-events: auto; }
+#pws-root:not(#_):not(#_) .expo__box { position: relative; width: 100%; background: #fff; border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.35); }
 #pws-root:not(#_):not(#_) .expo__poster { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 14px 14px 0 0; }
 #pws-root:not(#_):not(#_) .expo__bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 16px; border-radius: 0 0 14px 14px; background: #fff; color: #1d1d1d; }
 #pws-root:not(#_):not(#_) .expo__name { margin: 0; font-weight: 600 !important; font-size: 14px !important; line-height: 20px !important; }
 #pws-root:not(#_):not(#_) .expo__when { margin: 2px 0 0; font-size: 12px !important; line-height: 17px !important; color: #555; }
 #pws-root:not(#_):not(#_) .expo__go { flex: none; padding: 10px 18px; border-radius: 6px; background: #3fa04a; color: #fff; font: 600 12px/1 var(--font-ui, sans-serif); letter-spacing: .6px; text-transform: uppercase; transition: background .2s; }
 #pws-root:not(#_):not(#_) .expo__go:hover, #pws-root:not(#_):not(#_) .expo__go:focus-visible { background: #2f7f39; }
-#pws-root:not(#_):not(#_) .expo__x { position: absolute; top: -14px; right: -6px; z-index: 2; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #fff; color: #222; font: 400 24px/34px sans-serif; text-align: center; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+#pws-root:not(#_):not(#_) .expo__x { position: absolute; top: -12px; right: -8px; z-index: 2; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #fff; color: #222; font: 400 24px/34px sans-serif; text-align: center; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
 #pws-root:not(#_):not(#_) .expo__x:hover, #pws-root:not(#_):not(#_) .expo__x:focus-visible { background: #3fa04a; color: #fff; }
 @media (max-width: 700px) {
-#pws-root:not(#_):not(#_) .expo__x { right: 0; }
-#pws-root:not(#_):not(#_) .expo__bar { padding: 10px 12px; }
-#pws-root:not(#_):not(#_) .expo__name { font-size: 13px !important; }
-#pws-root:not(#_):not(#_) .expo__when { font-size: 11px !important; }
+#pws-root:not(#_):not(#_) .expo { right: 12px; bottom: 12px; width: min(300px, calc(100vw - 24px)); }
+#pws-root:not(#_):not(#_) .expo__x { right: -4px; }
+#pws-root:not(#_):not(#_) .expo__bar { padding: 8px 10px; gap: 10px; }
+#pws-root:not(#_):not(#_) .expo__name { font-size: 12px !important; line-height: 17px !important; }
+#pws-root:not(#_):not(#_) .expo__when { font-size: 10px !important; line-height: 14px !important; }
+#pws-root:not(#_):not(#_) .expo__go { padding: 9px 12px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
-#pws-root:not(#_):not(#_) .expo, #pws-root:not(#_):not(#_) .expo__box { transition: none; }
+#pws-root:not(#_):not(#_) .expo { transition: none; }
 }
 @media (max-width: 900px) {
 

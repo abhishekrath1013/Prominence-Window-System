@@ -431,7 +431,6 @@
         if (Date.now() > Date.parse(EXPO_END)) return;
         expo.hidden = false;
         requestAnimationFrame(function () { expo.classList.add('is-open'); });
-        expo.querySelector('.expo__x').focus({ preventScroll: true });
         document.addEventListener('keydown', expoKey);
       }, 1200);
       // "Meet us" closes the pop-up and also opens the quote form (that click is handled further down)
