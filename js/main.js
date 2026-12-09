@@ -19,13 +19,6 @@
   var state = 'home';
   var heroOnly = document.body.classList.contains('hero-only');   // sections below the hero are hidden
 
-  // links that pointed at the hidden sections go to the same blocks on the About page
-  if (heroOnly) {
-    Array.prototype.forEach.call(document.querySelectorAll('#nav a[href="#why"], #nav a[href="#contact"]'), function (a) {
-      a.setAttribute('href', 'about.html' + a.getAttribute('href'));
-    });
-  }
-
   // Desktop: the 823px-tall stage is scaled to fit; on screens wider than the design it just gets wider,
   // so the card always runs the full width. The navigation uses the same scale so it lines up with the
   // artwork. Phones and upright screens use a stacked CSS layout.
@@ -397,4 +390,24 @@
     document.getElementById('lead-ok').hidden = false;
     form.reset();
   });
+
+  /* ------------------------------------------------- GET A FREE QUOTE (hero-only homepage) */
+  // The quote banner is hidden. "Get a Free Quote" opens it and glides down to it; scrolling alone never shows it,
+  // and it closes again once the visitor is back at the top.
+  if (heroOnly) {
+    var quoteOpen = false, quoteSeen = false;
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href="#contact"]');
+      if (!a) return;
+      e.preventDefault();
+      document.body.classList.add('show-quote'); quoteOpen = true; quoteSeen = false;
+      scaleCta();
+      window.scrollTo({ top: cta.getBoundingClientRect().top + window.scrollY, behavior: reduce ? 'auto' : 'smooth' });
+    });
+    window.addEventListener('scroll', function () {
+      if (!quoteOpen) return;
+      if (window.scrollY > 200) quoteSeen = true;
+      else if (quoteSeen && window.scrollY < 4) { document.body.classList.remove('show-quote'); quoteOpen = false; }
+    }, { passive: true });
+  }
 })();

@@ -23,10 +23,11 @@
 
 /* Hero-only mode: the homepage is just the hero. The other sections stay in index.html;
    remove "hero-only" from <body> to show them again. */
-.hero-only main > section:not(.hero), .hero-only .footer { display: none !important; }
+.hero-only main > section:not(.hero):not(#contact), .hero-only .footer { display: none !important; }
+/* the quote banner is only shown after "Get a Free Quote" is clicked (js/main.js adds show-quote), never by scrolling */
+.hero-only:not(.show-quote) #contact { display: none !important; }
 html:has(body.hero-only), body.hero-only, body.hero-only > main { background: #fff; }
-/* ...and the top bar carries the logo only, centred: no menu links, no "Get a Free Quote", no phone menu button */
-.hero-only .nav__links, .hero-only .nav__cta, .hero-only .nm__btn, .hero-only .nm__panel { display: none !important; }
+/* the top bar keeps the logo exactly centred, with About, Products and "Get a Free Quote" on either side */
 body.hero-only .nav .nav__logo { left: 50% !important; transform: translateX(-50%) !important; }
 @media (max-width: 900px) { body.hero-only .nav .nav__logo { top: 50% !important; transform: translate(-50%, -50%) !important; } }
 
@@ -169,8 +170,7 @@ html.intro .hero__hint { animation: intro-fade .6s 2.6s ease backwards; }
   .home .nav__links { display: block; padding: 0; opacity: 1; }
   .home .nav__links a { position: absolute; top: calc(34 * var(--n)); height: calc(12 * var(--n)); }
   .home .nav__links a:nth-child(1) { left: calc(32 * var(--n));    width: calc(44 * var(--n)); }
-  .home .nav__links a:nth-child(2) { left: calc(90.5 * var(--n));  width: calc(49 * var(--n)); }
-  .home .nav__links a:nth-child(3) { left: calc(155.5 * var(--n)); width: calc(68.5 * var(--n)); }
+  .home .nav__links a:nth-child(2) { left: calc(90.5 * var(--n));  width: calc(68.5 * var(--n)); }
   .home .nav__logo { left: calc(50% - 91.5 * var(--n)); top: calc(24 * var(--n)); transform: none; }
   .home .nav__logo img { width: calc(166 * var(--n)); height: calc(31 * var(--n)); }
   .home .nav__cta { position: absolute; right: calc(25.5 * var(--n)); top: calc(24 * var(--n)); width: calc(151 * var(--n)); height: calc(31 * var(--n)); opacity: 1; }

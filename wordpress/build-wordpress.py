@@ -231,7 +231,6 @@ cursor_js = must_replace(cursor_js, 'document.body.appendChild(el);', "(document
 # the theme uses the name "nav" for its own menu (spacing, and possibly scripts), so ours gets another one
 markup = must_replace(markup, 'id="nav"', 'id="pws-nav"', 1)
 main_js = must_replace(main_js, "getElementById('nav')", "getElementById('pws-nav')", 1)
-main_js = must_replace(main_js, """'#nav a[href="#why"], #nav a[href="#contact"]'""", """'#pws-nav a[href="#why"], #pws-nav a[href="#contact"]'""", 1)
 menu_js = must_replace(menu_js, "getElementById('nav')", "getElementById('pws-nav')", 1)
 
 # the website and the WordPress page lead to different uPVC / Aluminium sites
@@ -254,11 +253,9 @@ for old, new in PAGE_LINKS.items():
     menu_js = menu_js.replace("'%s" % old, "'%s" % new)
 
 # on WordPress the menus lead to the existing site pages, not to sections further down this page
-markup = must_replace(markup, '<a href="#why">', '<a href="%s">' % WHY_PAGE, 1)
 markup = must_replace(markup, '<a class="btn-outline" href="#contact">', '<a class="btn-outline" href="%s">' % CONTACT_PAGE, 1)
 markup = must_replace(markup, '<li><a href="#contact">Contact us</a></li>', '<li><a href="%s">Contact us</a></li>' % CONTACT_PAGE, 1)
-menu_js = must_replace(menu_js, "fullHome ? '#why' : p + '%s#why'" % PAGE_LINKS['about.html'], "'%s'" % WHY_PAGE, 1)
-menu_js = must_replace(menu_js, "(heroOnly ? '%s#contact' : (p ? p + 'index.html#contact' : '#contact'))" % PAGE_LINKS['about.html'], "'%s'" % CONTACT_PAGE, 1)
+menu_js = must_replace(menu_js, "(p ? p + 'index.html#contact' : '#contact')", "'%s'" % CONTACT_PAGE, 1)
 
 # search-engine data: addresses relative to the WordPress site; the FAQ is read from the page itself
 data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', index, re.S).group(1))

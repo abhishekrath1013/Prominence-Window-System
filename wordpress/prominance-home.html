@@ -386,8 +386,7 @@ html.intro #pws-root:not(#_):not(#_) .hero__hint { animation: intro-fade .6s 2.6
 #pws-root:not(#_):not(#_).home .nav__links { display: block; padding: 0; opacity: 1; }
 #pws-root:not(#_):not(#_).home .nav__links a { position: absolute; top: calc(34 * var(--n)); height: calc(12 * var(--n)); }
 #pws-root:not(#_):not(#_).home .nav__links a:nth-child(1) { left: calc(32 * var(--n)); width: calc(44 * var(--n)); }
-#pws-root:not(#_):not(#_).home .nav__links a:nth-child(2) { left: calc(90.5 * var(--n)); width: calc(49 * var(--n)); }
-#pws-root:not(#_):not(#_).home .nav__links a:nth-child(3) { left: calc(155.5 * var(--n)); width: calc(68.5 * var(--n)); }
+#pws-root:not(#_):not(#_).home .nav__links a:nth-child(2) { left: calc(90.5 * var(--n)); width: calc(68.5 * var(--n)); }
 #pws-root:not(#_):not(#_).home .nav__logo { left: calc(50% - 91.5 * var(--n)); top: calc(24 * var(--n)); transform: none; }
 #pws-root:not(#_):not(#_).home .nav__logo img { width: calc(166 * var(--n)); height: calc(31 * var(--n)); }
 #pws-root:not(#_):not(#_).home .nav__cta { position: absolute; right: calc(25.5 * var(--n)); top: calc(24 * var(--n)); width: calc(151 * var(--n)); height: calc(31 * var(--n)); opacity: 1; }
@@ -649,13 +648,6 @@ document.documentElement.classList.add('intro');
   var stacked = window.matchMedia('(max-width: 900px), (max-aspect-ratio: 9/10)');   // same query as hero.css
   var state = 'home';
   var heroOnly = true;   // sections below the hero are hidden
-
-  // links that pointed at the hidden sections go to the same blocks on the About page
-  if (heroOnly) {
-    Array.prototype.forEach.call(document.querySelectorAll('#pws-nav a[href="#why"], #pws-nav a[href="#contact"]'), function (a) {
-      a.setAttribute('href', '/about-prominance/' + a.getAttribute('href'));
-    });
-  }
 
   // Desktop: the 823px-tall stage is scaled to fit; on screens wider than the design it just gets wider,
   // so the card always runs the full width. The navigation uses the same scale so it lines up with the
