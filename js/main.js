@@ -24,6 +24,16 @@
   // artwork. Phones and upright screens use a stacked CSS layout.
   function layout() {
     var vw = hero.parentElement.clientWidth, vh = window.innerHeight, k, h;
+    // the expo strip sits between the top bar and the hero, so the hero only gets the rest of the screen
+    var strip = document.getElementById('strip'), gap = 0;
+    if (strip && heroOnly) {
+      var topBar = document.querySelector('.nav'), navH = topBar ? topBar.offsetHeight : 73, above = navH + strip.offsetHeight, vf = vh;
+      if (!stacked.matches) {
+        for (var i = 0; i < 3; i++) { gap = 79 * Math.min(vw / DESIGN_W, vf / DESIGN_H) - 14; vf = Math.max(300, vh - above + gap); }
+      } else { gap = navH - 10; vf = Math.max(300, vh - above + gap); }
+      vh = vf;
+      hero.style.setProperty('--gap', gap.toFixed(1) + 'px');
+    }
     if (!stacked.matches) {
       k = Math.min(vw / DESIGN_W, vh / DESIGN_H);
       h = heroOnly ? vh : Math.min(vh, Math.ceil(DESIGN_H * k));

@@ -158,9 +158,10 @@ html { scroll-behavior: auto; }
 #pws-root:not(#_):not(#_) .infra__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 #pws-root:not(#_):not(#_) .infra__card--flip .infra__txt { margin-top: auto; }
 #pws-root:not(#_):not(#_) .infra__note { grid-column: 1 / -1; margin-top: 6px; font-weight: 300 !important; font-size: 12px !important; color: #555; }
-#pws-root:not(#_):not(#_) .cta { position: relative; z-index: 2; color: #fff; height: calc(914px * var(--z, 1)); background: linear-gradient(180deg, #5b5a6b 0%, #5b5a6b 34%, #2c2b34 64%, #1d1c21 86%, #1b1b1f 100%); clip-path: inset(-300px 0 0 0); }
-#pws-root:not(#_):not(#_) .cta__stage { position: relative; width: 1326px; height: 914px; margin: 0 auto; zoom: var(--z, 1); }
+#pws-root:not(#_):not(#_) .cta { position: relative; z-index: 2; color: #fff; height: calc(850px * var(--z, 1)); background: linear-gradient(180deg, #5b5a6b 0%, #5b5a6b 34%, #2c2b34 64%, #1d1c21 86%, #1b1b1f 100%); clip-path: inset(-300px 0 0 0); }
+#pws-root:not(#_):not(#_) .cta__stage { position: relative; width: 1326px; height: 850px; margin: 0 auto; zoom: var(--z, 1); }
 #pws-root:not(#_):not(#_) .cta__man { position: absolute; left: 470px; top: -22px; width: auto; height: 940px; pointer-events: none; z-index: 3; }
+#pws-root:not(#_):not(#_) .cta::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px; background: rgba(255,255,255,.3); z-index: 4; pointer-events: none; }
 #pws-root:not(#_):not(#_) .cta__copy > * { position: absolute; left: 80px; margin: 0; }
 #pws-root:not(#_):not(#_) .eyebrow { font-family: var(--font-ui) !important; font-weight: 500 !important; font-size: 9.5px !important; line-height: 12px !important; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,.92); white-space: nowrap; }
 #pws-root:not(#_):not(#_) .cta__eyebrow { top: 99px; }
@@ -201,6 +202,7 @@ html { scroll-behavior: auto; }
 }
 @media (max-width: 1100px) {
 #pws-root:not(#_):not(#_) .cta { height: auto; padding: 0 0 56px; }
+#pws-root:not(#_):not(#_) .cta::after { display: none; }
 #pws-root:not(#_):not(#_) .cta__stage { zoom: 1; width: auto; height: auto; padding: 120px 24px 0; display: flex; flex-direction: column; gap: 36px; }
 #pws-root:not(#_):not(#_) .cta__man { display: none; }
 #pws-root:not(#_):not(#_) .cta__copy > * { position: static; margin: 0 0 22px; }
@@ -302,6 +304,13 @@ html { scroll-behavior: auto; }
 #pws-root:not(#_):not(#_) .hero::after { content: ''; position: absolute; inset: 0; z-index: 40; background: #000; opacity: calc(var(--p, 0) * .55); pointer-events: none; }
 #pws-root:not(#_):not(#_) .stage { position: absolute; left: 0; top: 0; width: 1326px; height: calc(823px + var(--x, 0px)); transform-origin: 0 0; transform: scale(var(--k)); }
 #pws-root:not(#_):not(#_) .stage img { max-width: none; -webkit-user-select: none; user-select: none; }
+#pws-root:not(#_):not(#_) .strip { position: relative; z-index: 5; margin-top: var(--nav-h); background: #e7f5ff; overflow-x: auto; scrollbar-width: none; }
+#pws-root:not(#_):not(#_) .strip::-webkit-scrollbar { display: none; }
+#pws-root:not(#_):not(#_) .strip img { display: block; width: 100%; max-width: 1282px; height: auto; margin: 0 auto; }
+@media (max-width: 700px) {
+#pws-root:not(#_):not(#_) .strip img { width: 760px; max-width: none; }
+}
+#pws-root:not(#_):not(#_) .strip + .hero { margin-top: calc(var(--gap, 0px) * -1); }
 @media (max-width: 900px) {
 
 }
@@ -654,6 +663,16 @@ document.documentElement.classList.add('intro');
   // artwork. Phones and upright screens use a stacked CSS layout.
   function layout() {
     var vw = hero.parentElement.clientWidth, vh = window.innerHeight, k, h;
+    // the expo strip sits between the top bar and the hero, so the hero only gets the rest of the screen
+    var strip = document.getElementById('strip'), gap = 0;
+    if (strip && heroOnly) {
+      var topBar = document.querySelector('.nav'), navH = topBar ? topBar.offsetHeight : 73, above = navH + strip.offsetHeight, vf = vh;
+      if (!stacked.matches) {
+        for (var i = 0; i < 3; i++) { gap = 79 * Math.min(vw / DESIGN_W, vf / DESIGN_H) - 14; vf = Math.max(300, vh - above + gap); }
+      } else { gap = navH - 10; vf = Math.max(300, vh - above + gap); }
+      vh = vf;
+      hero.style.setProperty('--gap', gap.toFixed(1) + 'px');
+    }
     if (!stacked.matches) {
       k = Math.min(vw / DESIGN_W, vh / DESIGN_H);
       h = heroOnly ? vh : Math.min(vh, Math.ceil(DESIGN_H * k));

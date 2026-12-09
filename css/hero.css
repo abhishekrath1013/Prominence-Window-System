@@ -21,6 +21,14 @@
 .stage { position: absolute; left: 0; top: 0; width: 1326px; height: calc(823px + var(--x, 0px)); transform-origin: 0 0; transform: scale(var(--k)); }
 .stage img { max-width: none; -webkit-user-select: none; user-select: none; }
 
+/* the expo strip under the top bar. It scrolls with the page; the pinned hero and the layered scroll start from the next section.
+   --gap (set in main.js) pulls the hero up under the strip, over the white space the top bar used to cover. */
+.strip { position: relative; z-index: 5; margin-top: var(--nav-h); background: #e7f5ff; overflow-x: auto; scrollbar-width: none; }
+.strip::-webkit-scrollbar { display: none; }
+.strip img { display: block; width: 100%; max-width: 1282px; height: auto; margin: 0 auto; }
+@media (max-width: 700px) { .strip img { width: 760px; max-width: none; } }
+.strip + .hero { margin-top: calc(var(--gap, 0px) * -1); }
+
 /* Hero-only mode: the homepage is just the hero. The other sections stay in index.html;
    remove "hero-only" from <body> to show them again. */
 .hero-only main > section:not(.hero):not(#contact), .hero-only .footer { display: none !important; }
