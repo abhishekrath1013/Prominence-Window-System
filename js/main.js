@@ -410,4 +410,32 @@
       else if (quoteSeen && window.scrollY < 4) { document.body.classList.remove('show-quote'); quoteOpen = false; }
     }, { passive: true });
   }
+
+  /* ------------------------------------------------- ZAK EXPO POP-UP
+     Opens once per visit on the homepage and hides itself for good after the expo ends.
+     To change the date, edit EXPO_END (India time). */
+  var EXPO_END = '2026-12-12T23:59:59+05:30';
+  var expo = document.getElementById('expo');
+  if (expo && Date.now() <= Date.parse(EXPO_END)) {
+    var expoSeen = false;
+    try { expoSeen = sessionStorage.getItem('pws-expo') === '1'; } catch (e) {}
+    if (!expoSeen) {
+      var expoClose = function () {
+        expo.classList.remove('is-open');
+        setTimeout(function () { expo.hidden = true; }, 360);
+        document.removeEventListener('keydown', expoKey);
+        try { sessionStorage.setItem('pws-expo', '1'); } catch (e) {}
+      };
+      var expoKey = function (e) { if (e.key === 'Escape') expoClose(); };
+      setTimeout(function () {
+        if (Date.now() > Date.parse(EXPO_END)) return;
+        expo.hidden = false;
+        requestAnimationFrame(function () { expo.classList.add('is-open'); });
+        expo.querySelector('.expo__x').focus({ preventScroll: true });
+        document.addEventListener('keydown', expoKey);
+      }, 1200);
+      // "Meet us" closes the pop-up and also opens the quote form (that click is handled further down)
+      expo.addEventListener('click', function (e) { if (e.target === expo || e.target.closest('.expo__x, .expo__go')) expoClose(); });
+    }
+  }
 })();

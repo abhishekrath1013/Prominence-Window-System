@@ -12,6 +12,7 @@ pws-hero2-bg-upvc.jpg
 pws-hero2-srk-alu-6005.webp
 pws-hero2-srk-open.webp
 pws-hero2-srk-upvc-6089.webp
+pws-hero2-zak-expo-2026.webp
 pws-infra-infra-1.png
 pws-infra-infra-2.png
 pws-infra-infra-3.png

@@ -264,7 +264,7 @@ main > section:not(.hero) { position: relative; z-index: 1; }
   clip-path: inset(-300px 0 0 0);       /* the character can rise above the section but is cut at the bottom */
 }
 .cta__stage { position: relative; width: 1326px; height: 850px; margin: 0 auto; zoom: var(--z, 1); }
-.cta__man { position: absolute; left: 470px; top: -22px; width: auto; height: 940px; pointer-events: none; z-index: 3; }
+.cta__man { position: absolute; left: 470px; top: -22px; width: 352.3px; height: 872px; object-fit: cover; object-position: 50% 0; pointer-events: none; z-index: 3; }   /* ends exactly at the bottom of the banner, so the page never scrolls past it */
 /* SRK is cut off above the shoes, at a thin line that separates the banner from the footer */
 .cta::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px; background: rgba(255,255,255,.3); z-index: 4; pointer-events: none; }
 .cta__copy > * { position: absolute; left: 80px; margin: 0; }
